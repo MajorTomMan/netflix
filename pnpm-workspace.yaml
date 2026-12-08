@@ -1,2 +1,4 @@
+allowBuilds:
+  '@parcel/watcher': set this to true or false
 overrides:
   'typescript': 'npm:typescript-native-bridge@latest'
