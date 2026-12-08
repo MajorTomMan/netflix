@@ -11,6 +11,15 @@
     <div class="card">
       3
     </div>
+    <div class="card">
+      4
+    </div>
+    <div class="card">
+      5
+    </div>
+    <div class="card">
+      6
+    </div>
   </div>
 
 </template>
@@ -36,9 +45,10 @@
   display: flex;
   width: 600px;
   /*  让子元素水平居中 */
-  justify-content: center;
+  justify-content: flex-start;
   /* 子元素之间的间隔 */
   gap: 20px;
+  overflow: hidden;
 }
 
 .card {
@@ -53,5 +63,6 @@
   justify-content: center;
   /* 子元素垂直居中 */
   align-items: center;
+  flex-shrink: 0;
 }
 </style>
