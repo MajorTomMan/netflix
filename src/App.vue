@@ -1,23 +1,8 @@
 <template>
   <div class="viewport">
     <div class="track">
-      <div class="card">
-        1
-      </div>
-      <div class="card">
-        2
-      </div>
-      <div class="card">
-        3
-      </div>
-      <div class="card">
-        4
-      </div>
-      <div class="card">
-        5
-      </div>
-      <div class="card">
-        6
+      <div class="card" v-for="n in cardCount" :key="n">
+        {{ n }}
       </div>
     </div>
   </div>
@@ -30,16 +15,27 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 const screenWidth = ref(600)
 const screenWidthCss = computed(() => {
   return `${screenWidth.value}px`
 })
-const width = ref(160)
-const gap = ref(20)
+const width = ref(200)
+const widthCss = computed(() => {
+  return `${width.value}px`
+})
+const height = ref(150)
+const heightCss = computed(() => {
+  return `${height.value}px`
+})
+const gap = ref(30)
+const gapCss = computed(() => {
+  return `${gap.value}px`
+})
 const step = computed(() => { return width.value + gap.value })
 const index = ref(0)
-const cardCount = ref(6)
+const cardCount = ref(100)
+
 const trackWidth = computed(() => {
   return Math.max(0, (cardCount.value - 1) * step.value + width.value)
 })
@@ -104,7 +100,7 @@ const moveNext = () => {
   /*  让子元素水平居中 */
   justify-content: flex-start;
   /* 子元素之间的间隔 */
-  gap: 20px;
+  gap: v-bind(gapCss);
   /*  由内容控制宽度*/
   width: max-content;
   /* 控制元素位移 */
@@ -114,8 +110,8 @@ const moveNext = () => {
 
 .card {
   display: flex;
-  width: 160px;
-  height: 150px;
+  width: v-bind(widthCss);
+  height: v-bind(heightCss);
   /* 內边距 */
   padding: 20px;
   /* 保证宽高不变的情况,可以根据Padding自动调整内容区大小 */
