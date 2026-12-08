@@ -105,8 +105,11 @@ const moveNext = () => {
   justify-content: flex-start;
   /* 子元素之间的间隔 */
   gap: 20px;
+  /*  由内容控制宽度*/
   width: max-content;
+  /* 控制元素位移 */
   transform: translateX(v-bind(offsetX));
+  transition: transform 300ms ease-in-out 0ms;
 }
 
 .card {
