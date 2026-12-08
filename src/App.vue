@@ -6,16 +6,16 @@
       </div>
     </div>
   </div>
-  <button class="ctrl" @click="moveBefore">
+  <button class="ctrl" @click="moveBefore" :disabled="!canMoveBack">
     上一个
   </button>
-  <button class="ctrl" @click="moveNext">
+  <button class="ctrl" @click="moveNext" :disabled="!canMoveForward">
     下一个
   </button>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, ref } from 'vue';
 const screenWidth = ref(600)
 const screenWidthCss = computed(() => {
   return `${screenWidth.value}px`
@@ -34,8 +34,14 @@ const gapCss = computed(() => {
 })
 const step = computed(() => { return width.value + gap.value })
 const index = ref(0)
-const cardCount = ref(100)
+const cardCount = ref(6)
+const canMoveBack = computed(() => {
+  return index.value > 0
+})
 
+const canMoveForward = computed(() => {
+  return index.value < maxMove.value / step.value
+})
 const trackWidth = computed(() => {
   return Math.max(0, (cardCount.value - 1) * step.value + width.value)
 })
@@ -57,16 +63,15 @@ const between = (x: number) => {
 }
 
 const moveBefore = () => {
-  if (index.value > minMove.value) {
+  if (canMoveBack.value) {
     index.value = index.value - 1
   }
-
 }
+
 const moveNext = () => {
-  if (index.value < maxMove.value / step.value) {
+  if (canMoveForward.value) {
     index.value = index.value + 1
   }
-
 }
 </script>
 
