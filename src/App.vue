@@ -1,5 +1,5 @@
 <template>
-  <div class="viewport">
+  <div class="viewport" ref="viewport">
     <div class="track" @transitionend="onTransitionEnd">
       <div class="card" v-for="(card, index) in copyCards" :key="index">
         {{ card }}
@@ -15,12 +15,29 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
-const screenWidth = ref(600)
-const screenWidthCss = computed(() => {
-  return `${screenWidth.value}px`
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
+const viewport = useTemplateRef("viewport")
+const screenWidth = ref(0)
+const visibleCount = computed(() => {
+  if (screenWidth.value < 480) {
+    return 1
+  }
+  if (between(480, 767, screenWidth.value)) {
+    return 2
+  }
+  else if (between(768, 1199, screenWidth.value)) {
+    return 3
+  }
+  return 4
 })
-const width = ref(200)
+
+const between = (left: number, right: number, value: number) => {
+  return value >= left && value <= right
+}
+const width = computed(() => {
+  return (screenWidth.value - (visibleCount.value - 1) * gap.value) / visibleCount.value
+})
+
 const widthCss = computed(() => {
   return `${width.value}px`
 })
@@ -59,7 +76,26 @@ const offsetX = computed(() => {
   const offset = (index.value + cardCount.value) * -step.value
   return `${offset}px`
 })
+const observer = new ResizeObserver((entries) => {
+  if (viewport.value) {
+    screenWidth.value = viewport.value.clientWidth
+  }
+})
 
+
+
+
+
+onMounted(() => {
+  if (viewport.value) {
+    observer.observe(viewport.value)
+  }
+})
+onUnmounted(() => {
+  if (viewport.value) {
+    observer.disconnect()
+  }
+})
 
 const moveBefore = () => {
   if (canMoveBack.value) {
@@ -118,8 +154,7 @@ const onTransitionEnd = async () => {
 .viewport {
   /* 布局方式 */
   display: flex;
-
-  width: v-bind(screenWidthCss);
+  width: 100%;
   overflow: hidden;
 }
 
