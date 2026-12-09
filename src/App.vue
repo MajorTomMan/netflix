@@ -1,8 +1,8 @@
 <template>
   <div class="viewport">
-    <div class="track">
-      <div class="card" v-for="n in cardCount" :key="n">
-        {{ n }}
+    <div class="track" @transitionend="onTransitionEnd">
+      <div class="card" v-for="(card, index) in copyCards" :key="index">
+        {{ card }}
       </div>
     </div>
   </div>
@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 const screenWidth = ref(600)
 const screenWidthCss = computed(() => {
   return `${screenWidth.value}px`
@@ -33,34 +33,42 @@ const gapCss = computed(() => {
   return `${gap.value}px`
 })
 const step = computed(() => { return width.value + gap.value })
-const index = ref(0)
 const cardCount = ref(6)
+const index = ref(0)
+const previousIndex = ref(0 - cardCount.value)
+const nextIndex = ref(index.value + cardCount.value)
+
+const cards = computed(() => {
+  return Array.from({ length: cardCount.value }, (_, index) => {
+    return index + 1
+  })
+})
+
+const copyCards = computed(() => {
+  return [...cards.value, ...cards.value, ...cards.value]
+})
+
+console.log(copyCards.value)
 const canMoveBack = computed(() => {
-  return index.value > 0
+  return index.value > -1
 })
 
 const canMoveForward = computed(() => {
-  return index.value < maxMove.value / step.value
+  return index.value < cardCount.value
 })
 const trackWidth = computed(() => {
   return Math.max(0, (cardCount.value - 1) * step.value + width.value)
 })
-
+const transitionClass = ref("transform 300ms ease-in-out 0ms")
 const maxMove = computed(() => {
   return Math.max(0, trackWidth.value - screenWidth.value);
 })
 const minMove = ref(0)
 const offsetX = computed(() => {
-  const offset = step.value * index.value
-  const result = between(offset)
-  return `-${result}px`
+  const offset = (index.value + cardCount.value) * -step.value
+  return `${offset}px`
 })
 
-
-const between = (x: number) => {
-  const result = Math.min(Math.max(minMove.value, x), maxMove.value)
-  return result
-}
 
 const moveBefore = () => {
   if (canMoveBack.value) {
@@ -73,6 +81,25 @@ const moveNext = () => {
     index.value = index.value + 1
   }
 }
+
+const onTransitionEnd = async () => {
+  if (index.value < 0) {
+    transitionClass.value = "none"
+    index.value += cardCount.value
+    await nextTick()
+  } else if (index.value >= cardCount.value) {
+    transitionClass.value = "none"
+    index.value -= cardCount.value
+    await nextTick()
+  }
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      transitionClass.value = "transform 300ms ease-in-out 0ms"
+    })
+  })
+}
+
+
 </script>
 
 <style scoped lang="scss">
@@ -110,7 +137,7 @@ const moveNext = () => {
   width: max-content;
   /* 控制元素位移 */
   transform: translateX(v-bind(offsetX));
-  transition: transform 300ms ease-in-out 0ms;
+  transition: v-bind(transitionClass)
 }
 
 .card {
