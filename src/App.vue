@@ -32,12 +32,11 @@ const gap = ref(30)
 const gapCss = computed(() => {
   return `${gap.value}px`
 })
+
 const step = computed(() => { return width.value + gap.value })
 const cardCount = ref(6)
 const index = ref(0)
-const previousIndex = ref(0 - cardCount.value)
-const nextIndex = ref(index.value + cardCount.value)
-
+const isAnimating = ref(false)
 const cards = computed(() => {
   return Array.from({ length: cardCount.value }, (_, index) => {
     return index + 1
@@ -47,23 +46,15 @@ const cards = computed(() => {
 const copyCards = computed(() => {
   return [...cards.value, ...cards.value, ...cards.value]
 })
-
-console.log(copyCards.value)
 const canMoveBack = computed(() => {
-  return index.value > -1
+  return index.value > -1 && !isAnimating.value
 })
 
 const canMoveForward = computed(() => {
-  return index.value < cardCount.value
+  return index.value < cardCount.value && !isAnimating.value
 })
-const trackWidth = computed(() => {
-  return Math.max(0, (cardCount.value - 1) * step.value + width.value)
-})
+
 const transitionClass = ref("transform 300ms ease-in-out 0ms")
-const maxMove = computed(() => {
-  return Math.max(0, trackWidth.value - screenWidth.value);
-})
-const minMove = ref(0)
 const offsetX = computed(() => {
   const offset = (index.value + cardCount.value) * -step.value
   return `${offset}px`
@@ -72,17 +63,20 @@ const offsetX = computed(() => {
 
 const moveBefore = () => {
   if (canMoveBack.value) {
+    isAnimating.value = true
     index.value = index.value - 1
   }
 }
 
 const moveNext = () => {
   if (canMoveForward.value) {
+    isAnimating.value = true
     index.value = index.value + 1
   }
 }
 
 const onTransitionEnd = async () => {
+  console.log(isAnimating.value)
   if (index.value < 0) {
     transitionClass.value = "none"
     index.value += cardCount.value
@@ -91,10 +85,12 @@ const onTransitionEnd = async () => {
     transitionClass.value = "none"
     index.value -= cardCount.value
     await nextTick()
+
   }
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       transitionClass.value = "transform 300ms ease-in-out 0ms"
+      isAnimating.value = false
     })
   })
 }
