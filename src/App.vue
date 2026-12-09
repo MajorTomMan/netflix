@@ -1,6 +1,7 @@
 <template>
   <div class="viewport" ref="viewport">
-    <div class="track" @transitionend="onTransitionEnd">
+    <div class="track" @transitionend="onTransitionEnd" @pointerup="onPointUp" @pointermove="onPointMove"
+      @pointerdown="onPointDown">
       <div class="card" v-for="(card, index) in copyCards" :key="index">
         {{ card }}
       </div>
@@ -131,7 +132,17 @@ const onTransitionEnd = async () => {
   })
 }
 
+const onPointMove = (event: PointerEvent) => {
+  console.log(event.clientX)
+}
 
+
+const onPointDown = (event: PointerEvent) => {
+  console.log(event.clientX)
+}
+const onPointUp = (event: PointerEvent) => {
+  console.log(event.clientX)
+}
 </script>
 
 <style scoped lang="scss">
