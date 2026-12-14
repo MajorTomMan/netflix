@@ -1,7 +1,7 @@
 <template>
   <div class="viewport" ref="viewport">
-    <div class="track" @transitionend="onTransitionEnd" @pointerup="onPointUp" @pointermove="onPointMove"
-      @pointerdown="onPointDown">
+    <div class="track" ref="track" @transitionend="onTransitionEnd" @pointerup="onPointUp" @pointermove="onPointMove"
+      @pointercancel="onPointCancel" @pointerdown="onPointDown">
       <div class="card" v-for="(card, index) in copyCards" :key="index">
         {{ card }}
       </div>
@@ -18,7 +18,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
 const viewport = useTemplateRef("viewport")
+const track = useTemplateRef("track")
 const screenWidth = ref(0)
+const isDraging = ref(false)
+const startX = ref(0)
+const endX = ref(0)
+const dragOffset = ref(0)
 const visibleCount = computed(() => {
   if (screenWidth.value < 480) {
     return 1
@@ -31,6 +36,14 @@ const visibleCount = computed(() => {
   }
   return 4
 })
+const transitionClass = ref("transform 300ms ease-in-out 0ms")
+const enableTransition = (isEnabled: boolean) => {
+  if (isEnabled) {
+    return transitionClass.value = "transform 300ms ease-in-out 0ms"
+  }
+  return transitionClass.value = "none"
+}
+
 
 const between = (left: number, right: number, value: number) => {
   return value >= left && value <= right
@@ -72,9 +85,12 @@ const canMoveForward = computed(() => {
   return index.value < cardCount.value && !isAnimating.value
 })
 
-const transitionClass = ref("transform 300ms ease-in-out 0ms")
 const offsetX = computed(() => {
-  const offset = (index.value + cardCount.value) * -step.value
+  let offset = (index.value + cardCount.value) * -step.value
+  if (isDraging.value == true) {
+    offset += dragOffset.value
+  }
+
   return `${offset}px`
 })
 const observer = new ResizeObserver((entries) => {
@@ -82,9 +98,6 @@ const observer = new ResizeObserver((entries) => {
     screenWidth.value = viewport.value.clientWidth
   }
 })
-
-
-
 
 
 onMounted(() => {
@@ -115,33 +128,65 @@ const moveNext = () => {
 const onTransitionEnd = async () => {
   console.log(isAnimating.value)
   if (index.value < 0) {
-    transitionClass.value = "none"
+    enableTransition(false)
     index.value += cardCount.value
     await nextTick()
   } else if (index.value >= cardCount.value) {
-    transitionClass.value = "none"
+    enableTransition(false)
     index.value -= cardCount.value
     await nextTick()
 
   }
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      transitionClass.value = "transform 300ms ease-in-out 0ms"
+      enableTransition(true)
       isAnimating.value = false
     })
   })
 }
 
 const onPointMove = (event: PointerEvent) => {
-  console.log(event.clientX)
+  if (isDraging.value) {
+    dragOffset.value = event.clientX - startX.value
+  }
 }
 
 
 const onPointDown = (event: PointerEvent) => {
-  console.log(event.clientX)
+  if (isAnimating.value || track.value == null) {
+    return
+  }
+  startX.value = event.clientX
+  isDraging.value = true
+  enableTransition(false)
+  track.value.setPointerCapture(event.pointerId)
 }
 const onPointUp = (event: PointerEvent) => {
-  console.log(event.clientX)
+  if (!isDraging.value) {
+    return
+  }
+  endX.value = event.clientX
+  const offset = endX.value - startX.value
+  if (offset < -50) {
+    moveNext()
+  }
+  else if (offset > 50) {
+    moveBefore()
+  }
+  resetDrag()
+}
+
+const resetDrag = () => {
+  isDraging.value = false
+  dragOffset.value = 0
+  enableTransition(true)
+}
+
+const onPointCancel = () => {
+  if (!isDraging.value) {
+    return
+  }
+  resetDrag()
 }
 </script>
 
@@ -179,7 +224,8 @@ const onPointUp = (event: PointerEvent) => {
   width: max-content;
   /* 控制元素位移 */
   transform: translateX(v-bind(offsetX));
-  transition: v-bind(transitionClass)
+  transition: v-bind(transitionClass);
+  touch-action: pan-y pinch-zoom;
 }
 
 .card {
