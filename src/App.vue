@@ -54,15 +54,15 @@ const width = computed(() => {
 })
 
 const widthCss = computed(() => {
-  return `${width.value} px`
+  return `${width.value}px`
 })
 const height = ref(150)
 const heightCss = computed(() => {
-  return `${height.value} px`
+  return `${height.value}px`
 })
 const gap = ref(30)
 const gapCss = computed(() => {
-  return `${gap.value} px`
+  return `${gap.value}px`
 })
 
 const step = computed(() => { return width.value + gap.value })
@@ -97,9 +97,9 @@ const offsetX = computed(() => {
     offset += dragOffset.value
   }
 
-  return `${offset} px`
+  return `${offset}px`
 })
-const observer = new ResizeObserver((entries) => {
+const observer = new ResizeObserver(() => {
   if (viewport.value) {
     screenWidth.value = viewport.value.clientWidth
   }
@@ -199,12 +199,12 @@ const stopAutoPlay = () => {
 }
 
 
-const onMouseEnter = (event: PointerEvent) => {
+const onMouseEnter = () => {
   isMouseEnter.value = true
   stopAutoPlay()
 }
 
-const onMouseExit = (event: PointerEvent) => {
+const onMouseExit = () => {
   isMouseEnter.value = false
   startAutoPlay()
 }
