@@ -1,5 +1,5 @@
 <template>
-  <div class="viewport" ref="viewport">
+  <div class="viewport" ref="viewport" @mouseenter="onMouseEnter" @mouseleave="onMouseExit">
     <div class="track" ref="track" @transitionend="onTransitionEnd" @pointerup="onPointUp" @pointermove="onPointMove"
       @pointercancel="onPointCancel" @pointerdown="onPointDown">
       <div class="card" v-for="(card, index) in copyCards" :key="index">
@@ -24,6 +24,7 @@ const isDraging = ref(false)
 const startX = ref(0)
 const endX = ref(0)
 const dragOffset = ref(0)
+const interval = ref(3000)
 const visibleCount = computed(() => {
   if (screenWidth.value < 480) {
     return 1
@@ -53,15 +54,15 @@ const width = computed(() => {
 })
 
 const widthCss = computed(() => {
-  return `${width.value}px`
+  return `${width.value} px`
 })
 const height = ref(150)
 const heightCss = computed(() => {
-  return `${height.value}px`
+  return `${height.value} px`
 })
 const gap = ref(30)
 const gapCss = computed(() => {
-  return `${gap.value}px`
+  return `${gap.value} px`
 })
 
 const step = computed(() => { return width.value + gap.value })
@@ -73,6 +74,11 @@ const cards = computed(() => {
     return index + 1
   })
 })
+
+const intervalId = ref(0)
+
+
+const isMouseEnter = ref(false)
 
 const copyCards = computed(() => {
   return [...cards.value, ...cards.value, ...cards.value]
@@ -91,7 +97,7 @@ const offsetX = computed(() => {
     offset += dragOffset.value
   }
 
-  return `${offset}px`
+  return `${offset} px`
 })
 const observer = new ResizeObserver((entries) => {
   if (viewport.value) {
@@ -104,11 +110,11 @@ onMounted(() => {
   if (viewport.value) {
     observer.observe(viewport.value)
   }
+  startAutoPlay()
 })
 onUnmounted(() => {
-  if (viewport.value) {
-    observer.disconnect()
-  }
+  observer.disconnect()
+  stopAutoPlay()
 })
 
 const moveBefore = () => {
@@ -160,13 +166,16 @@ const onPointDown = (event: PointerEvent) => {
   isDraging.value = true
   enableTransition(false)
   track.value.setPointerCapture(event.pointerId)
+  stopAutoPlay()
 }
 const onPointUp = (event: PointerEvent) => {
   if (!isDraging.value) {
     return
   }
+
   endX.value = event.clientX
   const offset = endX.value - startX.value
+
   if (offset < -50) {
     moveNext()
   }
@@ -176,10 +185,35 @@ const onPointUp = (event: PointerEvent) => {
   resetDrag()
 }
 
+const startAutoPlay = () => {
+  if (intervalId.value !== 0 || isMouseEnter.value || isDraging.value) {
+    return
+  }
+  intervalId.value = window.setInterval(() => {
+    moveNext()
+  }, interval.value)
+}
+const stopAutoPlay = () => {
+  clearInterval(intervalId.value)
+  intervalId.value = 0
+}
+
+
+const onMouseEnter = (event: PointerEvent) => {
+  isMouseEnter.value = true
+  stopAutoPlay()
+}
+
+const onMouseExit = (event: PointerEvent) => {
+  isMouseEnter.value = false
+  startAutoPlay()
+}
+
 const resetDrag = () => {
   isDraging.value = false
   dragOffset.value = 0
   enableTransition(true)
+  startAutoPlay()
 }
 
 const onPointCancel = () => {
