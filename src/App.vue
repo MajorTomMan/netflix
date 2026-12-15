@@ -7,6 +7,11 @@
       </div>
     </div>
   </div>
+  <div class="pagination" ref="pagination">
+    <div class="dot" ref="dot" v-for="value in cardCount" :key="value">
+
+    </div>
+  </div>
   <button class="ctrl" @click="moveBefore" :disabled="!canMoveBack">
     上一个
   </button>
@@ -25,6 +30,7 @@ const startX = ref(0)
 const endX = ref(0)
 const dragOffset = ref(0)
 const interval = ref(3000)
+const activeIndex = ref(0)
 const visibleCount = computed(() => {
   if (screenWidth.value < 480) {
     return 1
@@ -232,12 +238,34 @@ const onPointCancel = () => {
   outline: 1px dashed red;
 }
 
+.pagination {
+  background-color: #eeeeee;
+  outline: 1px dashed red;
+}
 
 .card {
   background-color: #8cb6c0;
   /* 外边距 */
   border: 2px solid #e5b567;
   background-clip: content-box;
+}
+
+.pagination {
+  display: flex;
+  width: 100%;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid gray;
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 
@@ -249,6 +277,7 @@ const onPointCancel = () => {
 }
 
 .track {
+  /* 对子元素使用的布局 */
   display: flex;
   /*  让子元素水平居中 */
   justify-content: flex-start;
