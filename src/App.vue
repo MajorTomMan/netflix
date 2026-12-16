@@ -8,7 +8,8 @@
     </div>
   </div>
   <div class="pagination" ref="pagination">
-    <div class="dot" ref="dot" v-for="value in cardCount" :key="value">
+    <div class="dot" ref="dot" v-for="value in cardCount" :key="value" :class="{ active: value - 1 === activeIndex }"
+      @click="moveTo(value - 1)">
 
     </div>
   </div>
@@ -30,7 +31,16 @@ const startX = ref(0)
 const endX = ref(0)
 const dragOffset = ref(0)
 const interval = ref(3000)
-const activeIndex = ref(0)
+
+const activeIndex = computed(() => {
+  if (index.value < 0) {
+    return index.value + cardCount.value
+  }
+  if (index.value >= cardCount.value) {
+    return index.value - cardCount.value
+  }
+  return index.value
+})
 const visibleCount = computed(() => {
   if (screenWidth.value < 480) {
     return 1
@@ -135,6 +145,20 @@ const moveNext = () => {
     isAnimating.value = true
     index.value = index.value + 1
   }
+}
+
+
+const moveTo = (targetIndex: number) => {
+  if (isAnimating.value) {
+    return
+  }
+  if (activeIndex.value === targetIndex) {
+    return
+  }
+  isAnimating.value = true
+  index.value = targetIndex
+  console.log(targetIndex)
+  console.log(index.value)
 }
 
 const onTransitionEnd = async () => {
@@ -268,6 +292,9 @@ const onPointCancel = () => {
   flex-shrink: 0;
 }
 
+.dot.active {
+  background-color: gray;
+}
 
 .viewport {
   /* 布局方式 */
