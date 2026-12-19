@@ -1,24 +1,12 @@
 <template>
   <div class="viewport" ref="viewport" @mouseenter="onMouseEnter" @mouseleave="onMouseExit">
-    <div
-      class="track"
-      ref="track"
-      @transitionend.self="onTransitionEnd"
-      @pointerdown="onPointDown"
-      @pointermove="onPointMove"
-      @pointerup="onPointUp"
-      @pointercancel="onPointCancel"
-    >
-      <div class="card" v-for="(card, position) in copyCards" :key="position">
+    <div class="track" ref="track" @transitionend.self="onTransitionEnd" @pointerdown="onPointDown"
+      @pointermove="onPointMove" @pointerup="onPointUp" @pointercancel="onPointCancel">
+      <div class="card" v-for="(card, position) in copyCards" :key="position" @click="onCardClick(card)">
         <div class="info">
           <div class="cover">
-            <img
-              v-if="card.cover && !missingCovers.has(card.cover)"
-              :src="card.cover"
-              :alt="card.title"
-              draggable="false"
-              @error="missingCovers.add(card.cover)"
-            />
+            <img v-if="card.cover && !missingCovers.has(card.cover)" :src="card.cover" :alt="card.title"
+              draggable="false" @error="missingCovers.add(card.cover)" />
             <span v-else>封面 {{ card.id }}</span>
           </div>
           <div class="detail">
@@ -31,16 +19,9 @@
   </div>
 
   <div class="pagination">
-    <button
-      v-for="value in cardCount"
-      :key="value"
-      type="button"
-      class="dot"
-      :class="{ active: value - 1 === activeIndex }"
-      :aria-label="`跳转至第 ${value} 部电影`"
-      :aria-current="value - 1 === activeIndex"
-      @click="moveTo(value - 1)"
-    ></button>
+    <button v-for="value in cardCount" :key="value" type="button" class="dot"
+      :class="{ active: value - 1 === activeIndex }" :aria-label="`跳转至第 ${value} 部电影`"
+      :aria-current="value - 1 === activeIndex" @click="moveTo(value - 1)"></button>
   </div>
   <button class="ctrl" type="button" @click="moveBefore" :disabled="!canMoveBack">上一个</button>
   <button class="ctrl" type="button" @click="moveNext" :disabled="!canMoveForward">下一个</button>
@@ -183,13 +164,18 @@ const onPointDown = (event: PointerEvent) => {
   startX.value = event.clientX
   isDragging.value = true
   enableTransition(false)
-  track.value.setPointerCapture(event.pointerId)
   stopAutoPlay()
 }
 
 const onPointMove = (event: PointerEvent) => {
   if (event.isPrimary && isDragging.value) {
     dragOffset.value = event.clientX - startX.value
+    if (Math.abs(dragOffset.value) > 5) {
+      if (track.value != null && !track.value.hasPointerCapture(event.pointerId)) {
+        track.value.setPointerCapture(event.pointerId)
+      }
+
+    }
   }
 }
 
@@ -280,6 +266,14 @@ onUnmounted(() => {
   observer.disconnect()
   stopAutoPlay()
 })
+const emit = defineEmits<{
+  select: [movie: Movie]
+}>();
+
+const onCardClick = (movie: Movie) => {
+  emit("select", movie)
+}
+
 </script>
 
 <style scoped lang="scss">
