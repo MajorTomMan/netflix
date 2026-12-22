@@ -28,12 +28,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import type { Movie } from '@/types/movie'
 
 // 父组件提供电影列表，子组件只负责展示和切换。
 const props = defineProps<{
   cards: Movie[]
+  paused: boolean
 }>()
 
 const cardCount = computed(() => props.cards.length)
@@ -222,6 +223,9 @@ const intervalId = ref(0)
 const isMouseEnter = ref(false)
 
 const startAutoPlay = () => {
+  if (props.paused) {
+    return
+  }
   if (intervalId.value !== 0 || isMouseEnter.value || isDragging.value) {
     return
   }
@@ -273,6 +277,16 @@ const emit = defineEmits<{
 const onCardClick = (movie: Movie) => {
   emit("select", movie)
 }
+
+
+watch(() => props.paused, (newValue, oldValue) => {
+  if (newValue) {
+    stopAutoPlay()
+  }
+  else {
+    startAutoPlay()
+  }
+})
 
 </script>
 

@@ -1,5 +1,5 @@
 <template>
-  <MovieCarousel :cards="movies" @select="onSelect" />
+  <MovieCarousel :cards="movies" @select="onSelect" :paused="selectedMovie != null" />
   <MovieDetail v-if="selectedMovie != null" :movie="selectedMovie" @close="onClose" />
 </template>
 
