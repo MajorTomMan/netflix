@@ -1,6 +1,9 @@
 <template>
   <MovieCarousel :cards="movies" @select="onSelect" :paused="selectedMovie != null" />
-  <MovieDetail v-if="selectedMovie != null" :movie="selectedMovie" @close="onClose" />
+  <Transition name="fade">
+    <MovieDetail v-if="selectedMovie != null" :movie="selectedMovie" @close="onClose" />
+  </Transition>
+
 </template>
 
 
@@ -23,3 +26,16 @@ const onClose = () => {
 }
 
 </script>
+
+
+<style lang="scss" scoped>
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 300ms ease-in-out;
+}
+</style>

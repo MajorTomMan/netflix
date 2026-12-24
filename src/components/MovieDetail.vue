@@ -26,8 +26,14 @@
 
 
 <script setup lang="ts">
-import type { Movie } from '@/types/movie';
 
+import type { Movie } from '@/types/movie';
+import { onMounted, onUnmounted, ref } from 'vue';
+
+
+
+
+let originalOverflow = ''
 
 const props = defineProps<{
   movie: Movie
@@ -40,6 +46,28 @@ const emit = defineEmits<{
 const onClose = () => {
   emit("close")
 }
+
+const onKeyDown = (event: KeyboardEvent) => {
+  if (event.key === "Escape") {
+    onClose()
+  }
+}
+
+
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeyDown)
+  originalOverflow = document.body.style.overflow
+  document.body.style.overflow = "hidden"
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeyDown)
+  document.body.style.overflow = originalOverflow
+})
+
+
+
+
 
 
 
